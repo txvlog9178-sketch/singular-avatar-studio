@@ -1,5 +1,21 @@
 import type { WebcamFaceFrame } from '../types/avatar';
 
+declare const __MEDIAPIPE_VISION_VERSION__: string;
+
+const MEDIAPIPE_VERSION =
+  typeof __MEDIAPIPE_VISION_VERSION__ !== 'undefined'
+    ? __MEDIAPIPE_VISION_VERSION__
+    : '1.3.0';
+
+const WASM_CDN_URLS = [
+  `https://registry.npmmirror.com/@mediapipe/tasks-vision/${MEDIAPIPE_VERSION}/files/wasm`,
+  `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`,
+  `https://unpkg.com/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`,
+];
+
+const MODEL_ASSET_URL =
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
@@ -45,21 +61,34 @@ export class WebcamFaceTracker {
     }
 
     const vision = await import('@mediapipe/tasks-vision');
-    const fileset = await vision.FilesetResolver.forVisionTasks(
-      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm',
-    );
 
-    const landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-        delegate: 'GPU',
-      },
-      outputFaceBlendshapes: true,
-      outputFacialTransformationMatrixes: true,
-      runningMode: 'VIDEO',
-      numFaces: 1,
-    });
+    let landmarker: any = null;
+    let lastError: unknown = null;
+    for (const wasmBase of WASM_CDN_URLS) {
+      try {
+        const fileset = await vision.FilesetResolver.forVisionTasks(wasmBase);
+        landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: MODEL_ASSET_URL,
+            delegate: 'GPU',
+          },
+          outputFaceBlendshapes: true,
+          outputFacialTransformationMatrixes: true,
+          runningMode: 'VIDEO',
+          numFaces: 1,
+        });
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (!landmarker) {
+      const msg = lastError instanceof Error ? lastError.message : String(lastError || '');
+      throw new Error(
+        `面捕模型加载失败（请确认网络可访问 npmmirror / jsDelivr / storage.googleapis.com）${msg ? `: ${msg}` : ''}`,
+      );
+    }
 
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 640, height: 480, facingMode: 'user' },

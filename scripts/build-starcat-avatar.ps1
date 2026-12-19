@@ -1,8 +1,12 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$SrcPath,
+    [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'avatars\singular-starcat\assets')
+)
+
 $ErrorActionPreference = 'Stop'
 
-$srcPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\.user_uploaded\media_1796966465904_269a8498.jpg'
-$outDir = 'f:\Live2d\avatars\singular-starcat\assets'
-New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $code = @"
 using System;

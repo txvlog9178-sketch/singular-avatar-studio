@@ -1,8 +1,13 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$SrcPath,
+    [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'avatars\singular-starcat\assets'),
+    [string]$CheckPath = ''
+)
+
 $ErrorActionPreference = 'Stop'
 
-$srcPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\.user_uploaded\media_1796966465904_269a8498.jpg'
-$outDir = 'f:\Live2d\avatars\singular-starcat\assets'
-New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $code = @"
 using System;
@@ -13,7 +18,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 public class StarcatMatterV2 {
-    public static void Process(string srcPath, string outDir) {
+    public static void Process(string srcPath, string outDir, string checkPath) {
         using (var srcOrig = new Bitmap(srcPath)) {
             int w = srcOrig.Width * 2;  // 1198
             int h = srcOrig.Height * 2; // 2048
@@ -264,16 +269,17 @@ public class StarcatMatterV2 {
                 savePng(starR, "02_star_r.png");
                 savePng(bodyFull, "03_body_full.png");
 
-                string checkPath = @"C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\scratch\sclera_clean_check.png";
-                using (var fullBmp = new Bitmap(w, h, PixelFormat.Format32bppArgb)) {
-                    var fd = fullBmp.LockBits(rect, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
-                    Marshal.Copy(bodyFull, 0, fd.Scan0, bodyFull.Length);
-                    fullBmp.UnlockBits(fd);
-                    using (var crop = new Bitmap(300, 260, PixelFormat.Format32bppArgb))
-                    using (var cg = Graphics.FromImage(crop)) {
-                        cg.Clear(Color.FromArgb(255, 16, 20, 36));
-                        cg.DrawImage(fullBmp, new Rectangle(0, 0, 300, 260), new Rectangle(454, 230, 300, 260), GraphicsUnit.Pixel);
-                        crop.Save(checkPath, ImageFormat.Png);
+                if (!string.IsNullOrEmpty(checkPath)) {
+                    using (var fullBmp = new Bitmap(w, h, PixelFormat.Format32bppArgb)) {
+                        var fd = fullBmp.LockBits(rect, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+                        Marshal.Copy(bodyFull, 0, fd.Scan0, bodyFull.Length);
+                        fullBmp.UnlockBits(fd);
+                        using (var crop = new Bitmap(300, 260, PixelFormat.Format32bppArgb))
+                        using (var cg = Graphics.FromImage(crop)) {
+                            cg.Clear(Color.FromArgb(255, 16, 20, 36));
+                            cg.DrawImage(fullBmp, new Rectangle(0, 0, 300, 260), new Rectangle(454, 230, 300, 260), GraphicsUnit.Pixel);
+                            crop.Save(checkPath, ImageFormat.Png);
+                        }
                     }
                 }
             }
@@ -283,5 +289,5 @@ public class StarcatMatterV2 {
 "@
 
 Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
-[StarcatMatterV2]::Process($srcPath, $outDir)
+[StarcatMatterV2]::Process($SrcPath, $OutDir, $CheckPath)
 Write-Output 'Starcat v2 2x seamless extraction complete.'

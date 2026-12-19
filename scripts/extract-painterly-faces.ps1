@@ -1,12 +1,18 @@
-$ErrorActionPreference = 'Stop'
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$RefPath,
+    [Parameter(Mandatory = $true)]
+    [string]$ClosedPath,
+    [Parameter(Mandatory = $true)]
+    [string]$HappyPath,
+    [Parameter(Mandatory = $true)]
+    [string]$TalkPath,
+    [string]$BodyPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'avatars\singular-starcat\assets\03_body_full.png'),
+    [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'avatars\singular-starcat\assets'),
+    [string]$CheckPath = ''
+)
 
-$refPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\scratch\starcat_face_ref.png'
-$closedPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\face_closed_1796978323047.jpg'
-$happyPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\face_happy_1796978262467.jpg'
-$talkPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\starcat_face_open_mouth_1796978383261.jpg'
-$bodyPath = 'f:\Live2d\avatars\singular-starcat\assets\03_body_full.png'
-$outDir = 'f:\Live2d\avatars\singular-starcat\assets'
-$checkPath = 'C:\Users\rqh24\.gemini\antigravity\brain\f5fdd3e2-0ec2-4dfe-8332-27e4b87d1ac4\scratch\face_variants_check.png'
+$ErrorActionPreference = 'Stop'
 
 $code = @"
 using System;
@@ -174,37 +180,39 @@ public class PainterlyFaceExtractor {
         SavePng(mouthOpen,  1198, 2048, System.IO.Path.Combine(outDir, "14_mouth_open.png"));
         SavePng(mouthSurp,  1198, 2048, System.IO.Path.Combine(outDir, "15_mouth_surprised.png"));
 
-        // Composite 4-up face preview (Original | Closed | Happy | Talking) on 03_body_full.png
-        using (var bodyBmp = new Bitmap(bodyPath))
-        using (var grid = new Bitmap(300 * 4, 300, PixelFormat.Format32bppArgb))
-        using (var g = Graphics.FromImage(grid)) {
-            g.Clear(Color.FromArgb(255, 18, 22, 38));
-            Action<int, byte[][]> drawPanel = (col, overlays) => {
-                using (var panel = new Bitmap(1198, 2048, PixelFormat.Format32bppArgb)) {
-                    using (var pg = Graphics.FromImage(panel)) {
-                        pg.DrawImage(bodyBmp, 0, 0, 1198, 2048);
-                        foreach (var ov in overlays) {
-                            using (var ovBmp = new Bitmap(1198, 2048, PixelFormat.Format32bppArgb)) {
-                                var od = ovBmp.LockBits(new Rectangle(0, 0, 1198, 2048), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
-                                Marshal.Copy(ov, 0, od.Scan0, ov.Length);
-                                ovBmp.UnlockBits(od);
-                                pg.DrawImage(ovBmp, 0, 0, 1198, 2048);
+        // Composite 4-up face preview (Original | Closed | Happy | Talking) on 03_body_full.png if CheckPath is provided
+        if (!string.IsNullOrEmpty(checkPath)) {
+            using (var bodyBmp = new Bitmap(bodyPath))
+            using (var grid = new Bitmap(300 * 4, 300, PixelFormat.Format32bppArgb))
+            using (var g = Graphics.FromImage(grid)) {
+                g.Clear(Color.FromArgb(255, 18, 22, 38));
+                Action<int, byte[][]> drawPanel = (col, overlays) => {
+                    using (var panel = new Bitmap(1198, 2048, PixelFormat.Format32bppArgb)) {
+                        using (var pg = Graphics.FromImage(panel)) {
+                            pg.DrawImage(bodyBmp, 0, 0, 1198, 2048);
+                            foreach (var ov in overlays) {
+                                using (var ovBmp = new Bitmap(1198, 2048, PixelFormat.Format32bppArgb)) {
+                                    var od = ovBmp.LockBits(new Rectangle(0, 0, 1198, 2048), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+                                    Marshal.Copy(ov, 0, od.Scan0, ov.Length);
+                                    ovBmp.UnlockBits(od);
+                                    pg.DrawImage(ovBmp, 0, 0, 1198, 2048);
+                                }
                             }
                         }
+                        g.DrawImage(panel, new Rectangle(col * 300, 0, 300, 300), new Rectangle(454, 210, 300, 300), GraphicsUnit.Pixel);
                     }
-                    g.DrawImage(panel, new Rectangle(col * 300, 0, 300, 300), new Rectangle(454, 210, 300, 300), GraphicsUnit.Pixel);
-                }
-            };
-            drawPanel(0, new byte[0][]);
-            drawPanel(1, new[] { eyeClosedL, eyeClosedR });
-            drawPanel(2, new[] { eyeHappyL, eyeHappyR, mouthSmile });
-            drawPanel(3, new[] { mouthOpen });
-            grid.Save(checkPath, ImageFormat.Png);
+                };
+                drawPanel(0, new byte[0][]);
+                drawPanel(1, new[] { eyeClosedL, eyeClosedR });
+                drawPanel(2, new[] { eyeHappyL, eyeHappyR, mouthSmile });
+                drawPanel(3, new[] { mouthOpen });
+                grid.Save(checkPath, ImageFormat.Png);
+            }
         }
     }
 }
 "@
 
 Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
-[PainterlyFaceExtractor]::Run($refPath, $closedPath, $happyPath, $talkPath, $bodyPath, $outDir, $checkPath)
+[PainterlyFaceExtractor]::Run($RefPath, $ClosedPath, $HappyPath, $TalkPath, $BodyPath, $OutDir, $CheckPath)
 Write-Output 'Painterly face extraction complete.'

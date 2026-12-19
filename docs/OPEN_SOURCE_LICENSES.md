@@ -21,10 +21,10 @@
 | [PixiJS](https://github.com/pixijs/pixijs) | `^8.6.0` | **MIT** | WebGL 2D 实时渲染引擎与 `MeshPlane` 网格变形 |
 | [React](https://github.com/facebook/react) | `^18.3.1` | **MIT** | 工作室交互界面组件框架 |
 | [Lucide React](https://github.com/lucide-icons/lucide) | `^0.468.0` | **ISC** | 工作室极简矢量图标库 |
-| [ag-psd](https://github.com/Agamnentzar/ag-psd) | `^28.1.0` | **MIT** | 浏览器端 PSD 分层文件解析与图层提取 |
+| [ag-psd](https://github.com/Agamnentzar/ag-psd) | `^34.2.8` | **MIT** | 浏览器端 PSD 分层文件解析与图层提取 |
 | [fflate](https://github.com/101arrowz/fflate) | `^0.8.2` | **MIT** | `.zip` / `.singular.zip` 角色包解压与导出 |
-| [@mediapipe/tasks-vision](https://github.com/google-ai-edge/mediapipe) | `^0.10.x` | **Apache-2.0** | 按需懒加载的浏览器端实时面部捕捉（仅在开启摄像头面捕时加载） |
+| [@mediapipe/tasks-vision](https://github.com/google-ai-edge/mediapipe) | `^1.3.0` | **Apache-2.0** | 按需懒加载的浏览器端实时面部捕捉（仅在开启摄像头面捕时加载） |
 | [Vite](https://github.com/vitejs/vite) | `^6.0.3` | **MIT** | 开发服务器、本地 `avatars/` API 中间件与生产构建 |
 | [TypeScript](https://github.com/microsoft/TypeScript) | `^5.6.3` | **Apache-2.0** | 静态类型检查与工程可靠性保障 |
-| [Vitest](https://github.com/vitest-dev/vitest) | `^2.1.8` | **MIT** | 物理、骨骼与导入器单元测试框架 |
+| [Vitest](https://github.com/vitest-dev/vitest) | `^5.1.2` | **MIT** | 物理、骨骼与导入器单元测试框架 |
 | [@resvg/resvg-js](https://github.com/yisibl/resvg-js) | `^2.6.2` | **MPL-2.0** | 仅用于开发期生成内置示例角色 PNG 素材（不打入前端运行时产物） |
